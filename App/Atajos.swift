@@ -65,7 +65,7 @@ struct TramoEnCama: AppEntity {
     var fin: Date
 
     var displayRepresentation: DisplayRepresentation {
-        "\(Formato.diaCorto(inicio)), \(Formato.hora(inicio)) a \(Formato.hora(fin))"
+        DisplayRepresentation(title: "\(Formato.diaCorto(inicio)), \(Formato.hora(inicio)) a \(Formato.hora(fin))")
     }
 
     init(_ tramo: Tramo) {

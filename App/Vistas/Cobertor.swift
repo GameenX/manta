@@ -2,7 +2,7 @@ import SwiftUI
 
 /// La manta del fondo. Las curvas están en un lienzo de 400 × 860 que se estira a la pantalla.
 private struct Trazo: Shape {
-    let dibujar: (inout Path) -> Void
+    let dibujar: @Sendable (inout Path) -> Void
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
