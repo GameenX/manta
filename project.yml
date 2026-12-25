@@ -1,0 +1,88 @@
+name: Manta
+options:
+  bundleIdPrefix: com.gameenx
+  developmentLanguage: es
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Manta:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Core
+      - Shared
+      - path: Recursos/Assets.xcassets
+      - path: Recursos/Fuentes
+        excludes: ["*.txt"]
+        buildPhase: resources
+    dependencies:
+      - target: MantaWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gameenx.manta
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) MANTA_APP
+    info:
+      path: build/Manta-Info.plist
+      properties:
+        CFBundleDisplayName: Manta
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.gameenx.manta
+            CFBundleURLSchemes: [manta]
+        NSSupportsLiveActivities: true
+        NSMotionUsageDescription: Si no llega la señal de Sueño, Manta calcula a qué hora te acostaste o te levantaste con los movimientos del iPhone. No salen del teléfono.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: &fuentes
+          - WixMadeforDisplay_700Bold.ttf
+          - WixMadeforDisplay_800ExtraBold.ttf
+          - WixMadeforText_400Regular.ttf
+          - WixMadeforText_600SemiBold.ttf
+          - WixMadeforText_700Bold.ttf
+  MantaWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+      - Core/Formato.swift
+      - path: Recursos/Fuentes
+        excludes: ["*.txt"]
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gameenx.manta.widget
+    info:
+      path: build/MantaWidget-Info.plist
+      properties:
+        CFBundleDisplayName: Manta
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts: *fuentes
+  MantaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: Tests
+    dependencies:
+      - target: Manta
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Manta:
+    build:
+      targets:
+        Manta: all
+    test:
+      targets: [MantaTests]
