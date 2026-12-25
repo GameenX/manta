@@ -165,7 +165,7 @@ struct Datos: View {
                 let n = noche.tramos.count
                 Fila(titulo: "Guardado en Salud", detalle: "Como «En cama», \(n) \(n == 1 ? "muestra" : "muestras")") { EmptyView() }
             } else {
-                Fila(titulo: "Sin guardar en Salud", detalle: "Se guardará solo con la próxima señal de Sueño") {
+                Fila(titulo: "Sin guardar en Salud", detalle: "Se reintentará solo") {
                     Button("Guardar ya", action: alReintentar).buttonStyle(Enlazado())
                 }
             }

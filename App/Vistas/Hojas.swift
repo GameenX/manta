@@ -115,7 +115,7 @@ private struct Horas: View {
                 campo("Me levanté", $levante)
             }
             .padding(.vertical, 14)
-            Text(intervalo.map { Formato.duracion($0.duration) + " en cama" }
+            Text(intervalo.map { Formato.duracion(contado($0)) + " en cama" }
                  ?? "Revisa las horas: la noche debe haber terminado y durar entre 10 minutos y 16 horas.")
                 .font(.texto(16, .fuerte)).fixedSize(horizontal: false, vertical: true)
             if let noche, !noche.guardados.isEmpty {
@@ -134,6 +134,13 @@ private struct Horas: View {
             .buttonStyle(Boton()).disabled(intervalo == nil || (noche != nil && !tocado)).padding(.top, 14)
         }
         .onChange(of: [acoste, levante]) { tocado = true }
+    }
+
+    /// Lo que contará la noche con esas horas, ya sin las pausas.
+    private func contado(_ intervalo: DateInterval) -> TimeInterval {
+        guard var copia = noche else { return intervalo.duration }
+        if tocado { copia.corregir(inicio: intervalo.start, fin: intervalo.end) }
+        return copia.duracion
     }
 
     private func campo(_ t: String, _ m: Binding<Int>) -> some View {

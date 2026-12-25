@@ -15,7 +15,7 @@ struct Automatico: View {
         VStack(alignment: .leading, spacing: 0) {
             Titulo("Automático")
             Entradilla("Estas piezas hacen que no tengas que tocar nada.")
-            Group {
+            VStack(spacing: 0) {
                 let e = registro.estado
                 Fila(titulo: "Al activarse Sueño", detalle: "Empieza el registro") {
                     Text(e.faltaInicio(ahora) ? "Sin señal" : senal(e.ultimaSenalInicio))
@@ -31,6 +31,7 @@ struct Automatico: View {
                     }
                 }
             }
+            .padding(.top, 12)
             Button("Configurar los atajos") { nav.hoja = .atajos }.buttonStyle(Boton()).padding(.top, 10)
 
             subtitulo("Si algo falla")
