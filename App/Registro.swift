@@ -120,11 +120,14 @@ final class Registro {
     private func anadirMovimientos(_ id: UUID) async {
         guard let noche = estado.noches.first(where: { $0.id == id }) else { return }
         let actividades = await Movimiento.actividades(desde: noche.inicio, hasta: noche.fin)
+        guard !actividades.isEmpty else { return }
         let marcas = Quietud.movimientos(actividades, desde: noche.inicio, hasta: noche.fin)
-        guard !marcas.isEmpty else { return }
+        let despiertos = Quietud.despiertos(actividades, desde: noche.inicio, hasta: noche.fin)
         mutar { e in
             guard let i = e.noches.firstIndex(where: { $0.id == id }), e.noches[i].inicio == noche.inicio, e.noches[i].fin == noche.fin else { return }
-            e.noches[i].movimientos = marcas
+            if e.noches[i].movimientos.isEmpty { e.noches[i].movimientos = marcas }
+            // Una vez calculados no cambian: puede que Salud ya los tenga.
+            if e.noches[i].despiertos == nil { e.noches[i].despiertos = despiertos }
         }
     }
 
@@ -218,14 +221,15 @@ final class Registro {
     // MARK: Salud
 
     func tramosPendientes() -> [Tramo] { estado.pendientes }
+    func despertaresPendientes() -> [Tramo] { estado.despertaresPendientes }
 
     func tramos(_ ids: [String]) -> [Tramo] {
-        estado.noches.flatMap(\.tramos).filter { ids.contains($0.id) }
+        estado.noches.flatMap { $0.tramos + $0.despertares }.filter { ids.contains($0.id) }
     }
 
     func confirmar(tramo id: String) async {
         mutar { $0.confirmar(tramo: id) }
-        if let noche = estado.noches.first(where: { $0.guardados.contains(id) }), noche.enSalud,
+        if let noche = estado.noches.first(where: { $0.guardados.contains(id) }), noche.enSalud, noche.tramos.contains(where: { $0.id == id }),
            noche.id == estado.noches.max(by: { $0.fin < $1.fin })?.id {
             await Avisos.guardadoEnSalud(noche)
         }
@@ -246,8 +250,9 @@ final class Registro {
         } else {
             levanteEstimado = nil
         }
-        if let ultima = estado.noches.max(by: { $0.fin < $1.fin }), ultima.movimientos.isEmpty {
-            await anadirMovimientos(ultima.id)
+        // iOS guarda siete días de movimiento: se completan las noches que aún caben enteras.
+        for noche in estado.noches where noche.despiertos == nil && ahora.timeIntervalSince(noche.inicio) < 6.5 * 24 * 3600 {
+            await anadirMovimientos(noche.id)
         }
         await sincronizar()
     }

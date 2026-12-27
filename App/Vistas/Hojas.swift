@@ -176,9 +176,10 @@ private struct Guia: View {
             apartado("1. El atajo «\(Salud.atajo)»", [
                 "En Atajos, crea un atajo y llámalo exactamente \(Salud.atajo).",
                 "Añade «Tramos para Salud», de Manta.",
-                "Añade «Repetir con cada uno» sobre ese resultado.",
-                "Dentro, añade «Registrar muestra de salud»: tipo Sueño, valor «En cama», y como fechas el Inicio y el Fin del Ítem de repetición.",
-                "Debajo, también dentro, añade «Confirmar guardado en Salud», de Manta, con el Ítem de repetición.",
+                "Añade «Repetir con todos los elementos» sobre ese resultado.",
+                "Dentro, añade «Registrar muestra de salud»: tipo Sueño, valor «En cama», y como fechas el Inicio y el Fin de Repetir elemento.",
+                "Debajo, también dentro, añade «Confirmar guardado en Salud», de Manta, con Repetir elemento.",
+                "Para guardar también los ratos despierto: al final del atajo, fuera de la repetición, repite los pasos 2 a 5 con «Despertares para Salud» y el valor «Despierto».",
             ])
             apartado("2. Al acostarte", [
                 "En Automatización, crea una de Enfoque y elige Sueño.",

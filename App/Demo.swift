@@ -44,6 +44,7 @@ enum Demo {
         case "hecha":
             var hoy = noche(25, 1420, 1890, [1432, 1561, 1726, 1887], [(1640, 1655)])
             hoy.guardados = []
+            hoy.despiertos = [DateInterval(start: fecha(25, 1561), end: fecha(25, 1572))]
             e.noches.insert(hoy, at: 0)
             e.ultimaSenalInicio = hoy.inicio
             e.ultimaSenalFin = hoy.fin

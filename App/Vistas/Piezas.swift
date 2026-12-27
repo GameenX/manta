@@ -112,7 +112,7 @@ struct Contador: View {
     }
 }
 
-/// La noche de un vistazo: líneas donde se movió el iPhone y huecos en las pausas.
+/// La noche de un vistazo: líneas donde se movió el iPhone, bandas claras despierto y huecos en las pausas.
 struct Tira: View {
     let noche: Noche
     @Environment(\.paleta) private var c
@@ -124,6 +124,9 @@ struct Tira: View {
                 let x = { (f: Date) in g.size.width * f.timeIntervalSince(noche.inicio) / total }
                 ZStack(alignment: .topLeading) {
                     c.tira
+                    ForEach(noche.despertares) { d in
+                        Color(hex: 0xffd9cd, a: 0.55).frame(width: max(3, x(d.fin) - x(d.inicio))).offset(x: x(d.inicio))
+                    }
                     ForEach(noche.movimientos, id: \.self) { m in
                         Color(hex: 0xffd9cd).frame(width: 2).offset(x: x(m))
                     }
@@ -134,7 +137,7 @@ struct Tira: View {
             }
             .frame(height: 56).clipShape(.rect(cornerRadius: 14))
             .accessibilityElement()
-            .accessibilityLabel("Movimientos del iPhone durante la noche: \(noche.movimientos.count)")
+            .accessibilityLabel("Movimientos del iPhone durante la noche: \(noche.movimientos.count). Ratos despierto: \(noche.despertares.count)")
             HStack {
                 Text(Formato.hora(noche.inicio))
                 Spacer()
@@ -154,6 +157,11 @@ struct Datos: View {
             if let a = noche.movimientos.first, let b = noche.movimientos.last, a != b {
                 Fila(titulo: "iPhone quieto", detalle: "Cada línea es un movimiento") {
                     Text("\(Formato.hora(a)) a \(Formato.hora(b))")
+                }
+            }
+            if !noche.despertares.isEmpty {
+                Fila(titulo: "Despierto, estimado", detalle: "Caminaste o usaste el iPhone") {
+                    Text(noche.despertares.map { "\(Formato.hora($0.inicio)) a \(Formato.hora($0.fin))" }.joined(separator: "\n"))
                 }
             }
             if !noche.pausas.isEmpty {

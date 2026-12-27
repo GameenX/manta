@@ -5,6 +5,8 @@ struct Actividad: Equatable {
     enum Tipo { case quieto, manipulado, desplazamiento }
     let inicio: Date
     let tipo: Tipo
+    /// Falso si iOS da poca confianza a la clasificación.
+    var segura = true
 }
 
 enum Quietud {
@@ -34,6 +36,37 @@ enum Quietud {
             }
         }
         return bloques.filter { $0.duration >= bloqueMinimo }.max { $0.duration < $1.duration }
+    }
+
+    /// Andar con el iPhone, aunque sea hasta el baño.
+    static let paseoMinimo: TimeInterval = 30
+    /// Tenerlo en la mano un buen rato, no solo mirar la hora.
+    static let usoMinimo: TimeInterval = 5 * 60
+    /// Más de esto sin cambios no es uso: el sensor se quedó sin saber qué pasa.
+    static let usoCreible: TimeInterval = 30 * 60
+
+    /// Los ratos en que es claro que había alguien despierto. Un golpe o un gesto suelto no cuentan.
+    static func despiertos(_ actividades: [Actividad], desde: Date, hasta: Date) -> [DateInterval] {
+        struct Rato { var inicio: Date; var fin: Date; var paseo = 0.0; var uso = 0.0 }
+        let orden = actividades.filter { $0.inicio < hasta }.sorted { $0.inicio < $1.inicio }
+        var ratos: [Rato] = []
+        for (i, actividad) in orden.enumerated() where actividad.tipo != .quieto {
+            let inicio = max(actividad.inicio, desde)
+            let fin = i + 1 < orden.count ? orden[i + 1].inicio : hasta
+            let duracion = fin.timeIntervalSince(inicio)
+            guard duracion > 0, actividad.tipo == .desplazamiento || duracion <= usoCreible else { continue }
+            if ratos.isEmpty || inicio.timeIntervalSince(ratos[ratos.count - 1].fin) > 120 {
+                ratos.append(Rato(inicio: inicio, fin: fin))
+            }
+            ratos[ratos.count - 1].fin = fin
+            if actividad.tipo == .desplazamiento, actividad.segura {
+                ratos[ratos.count - 1].paseo += duracion
+            }
+            ratos[ratos.count - 1].uso += duracion
+        }
+        return ratos
+            .filter { $0.paseo >= paseoMinimo || $0.uso >= usoMinimo }
+            .map { DateInterval(start: $0.inicio, end: $0.fin) }
     }
 
     /// Los instantes en que el iPhone se movió, sin repetir los que van seguidos.

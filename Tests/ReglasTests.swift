@@ -135,6 +135,56 @@ final class ReglasTests: XCTestCase {
         XCTAssertEqual(Quietud.movimientos(datos, desde: t(1420), hasta: t(1890)), [t(1425), t(1600), t(1888)])
     }
 
+    func testDespiertoSoloSiEsClaro() {
+        let datos = [
+            Actividad(inicio: t(1430), tipo: .quieto),
+            Actividad(inicio: t(1500), tipo: .manipulado),      // mira la hora
+            Actividad(inicio: t(1502), tipo: .quieto),
+            Actividad(inicio: t(1600), tipo: .desplazamiento),  // va al baño y vuelve
+            Actividad(inicio: t(1601), tipo: .quieto),
+            Actividad(inicio: t(1603), tipo: .desplazamiento),
+            Actividad(inicio: t(1604), tipo: .quieto),
+            Actividad(inicio: t(1650), tipo: .desplazamiento, segura: false),
+            Actividad(inicio: t(1652), tipo: .quieto),
+            Actividad(inicio: t(1700), tipo: .manipulado),      // usa el iPhone
+            Actividad(inicio: t(1706), tipo: .quieto),
+            Actividad(inicio: t(1750), tipo: .manipulado),      // sensor sin datos
+            Actividad(inicio: t(1800), tipo: .quieto),
+        ]
+        XCTAssertEqual(Quietud.despiertos(datos, desde: t(1420), hasta: t(1890)), [
+            DateInterval(start: t(1600), end: t(1604)), DateInterval(start: t(1700), end: t(1706)),
+        ])
+        XCTAssertTrue(Quietud.despiertos([], desde: t(1420), hasta: t(1890)).isEmpty)
+    }
+
+    func testDespertaresVanAparteDeLaNoche() {
+        var e = Estado()
+        e.empezar(t(1420), origen: .automatico)
+        e.pausar(t(1600)); e.reanudar(t(1620)); e.terminar(t(1890))
+        let duracion = e.noches[0].duracion
+        e.noches[0].despiertos = [DateInterval(start: t(1590), end: t(1630)), DateInterval(start: t(1700), end: t(1710))]
+        XCTAssertEqual(e.despertaresPendientes.map(\.inicio), [t(1590), t(1620), t(1700)], "La pausa no es un rato despierto")
+        XCTAssertEqual(e.noches[0].duracion, duracion)
+        e.pendientes.forEach { e.confirmar(tramo: $0.id) }
+        XCTAssertTrue(e.noches[0].enSalud)
+        XCTAssertEqual(e.despertaresPendientes.count, 3)
+        e.despertaresPendientes.forEach { e.confirmar(tramo: $0.id) }
+        XCTAssertTrue(e.despertaresPendientes.isEmpty)
+    }
+
+    /// Un archivo escrito por la 0.1.3: actualizar no puede perder noches.
+    func testLeeNochesDeVersionesAnteriores() throws {
+        let json = """
+        {"noches":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","inicio":820000000,"fin":820028200,"pausas":[],\
+        "movimientos":[820000600],"origen":"automatico","finEstimado":false,"version":0,"guardados":[]}],\
+        "ajustes":{"acostarse":1420,"levantarse":450,"avisar":true,"estimar":true,"liveActivity":true}}
+        """
+        let e = try JSONDecoder().decode(Estado.self, from: Data(json.utf8))
+        XCTAssertEqual(e.noches.count, 1)
+        XCTAssertNil(e.noches[0].despiertos)
+        XCTAssertEqual(e.pendientes.count, 1)
+    }
+
     // MARK: Pantallas
 
     func testFases() {

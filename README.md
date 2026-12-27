@@ -43,9 +43,16 @@ Abre Manta, toca **Configurar los atajos** y permite movimiento y avisos. Despu�
 Crea un atajo con ese nombre exacto y estas acciones:
 
 1. **Tramos para Salud** (Manta)
-2. **Repetir con cada uno**, sobre el resultado anterior. Dentro:
-   - **Registrar muestra de salud**: tipo *Sueño*, valor *En cama*, inicio = *Ítem de repetición › Inicio*, fin = *Ítem de repetición › Fin*
-   - **Confirmar guardado en Salud** (Manta), con el *Ítem de repetición*
+2. **Repetir con todos los elementos**, sobre el resultado anterior. Dentro:
+   - **Registrar muestra de salud**: tipo *Sueño*, valor *En cama*, inicio = *Repetir elemento › Inicio*, fin = *Repetir elemento › Fin*
+   - **Confirmar guardado en Salud** (Manta), con *Repetir elemento*
+
+Para guardar también los ratos despierto, añade debajo de *Terminar repetición* una segunda parte igual:
+
+3. **Despertares para Salud** (Manta)
+4. **Repetir con todos los elementos**, sobre *Despertares para Salud*. Dentro:
+   - **Registrar muestra de salud**: tipo *Sueño*, valor *Despierto*, inicio y fin = los de este *Repetir elemento*
+   - **Confirmar guardado en Salud** (Manta), con este *Repetir elemento*
 
 El orden importa: si Salud falla, la confirmación no se ejecuta y Manta sabe que tiene que reintentarlo.
 
@@ -72,6 +79,7 @@ Activa Sueño a mano, espera más de diez minutos y desactívalo. La primera vez
 ## Límites
 
 - Mide el tiempo **en cama**, no el sueño: el iPhone solo no puede saber cuándo te duermes.
+- Los ratos **despierto** son una estimación: caminar al menos 30 segundos con el iPhone o usarlo cinco minutos. Un golpe o mirar la hora no cuentan, y si te despiertas sin tocarlo no se entera. No restan tiempo en cama.
 - Si usas *Relajación*, iOS activa Sueño antes de la hora de dormir y ese rato también cuenta.
 - La Live Activity dura 8 horas como máximo. El registro sigue aunque la tarjeta deje de actualizarse.
 - Las noches de menos de 10 minutos se ignoran.

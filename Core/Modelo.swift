@@ -9,7 +9,7 @@ enum Origen: String, Codable {
     case automatico, estimado, manual
 }
 
-/// Un intervalo continuo en cama: lo que se guarda en Salud como una muestra.
+/// Un intervalo continuo, en cama o despierto: lo que se guarda en Salud como una muestra.
 struct Tramo: Equatable, Identifiable {
     let id: String
     let inicio: Date
@@ -22,6 +22,9 @@ struct Noche: Codable, Equatable, Identifiable {
     var fin: Date
     var pausas: [Pausa] = []
     var movimientos: [Date] = []
+    /// Ratos con movimiento claro. `nil` si aún no se han calculado: las noches
+    /// guardadas por versiones anteriores no traen este dato.
+    var despiertos: [DateInterval]?
     var origen: Origen = .automatico
     var finEstimado = false
     /// Cambia al corregir las horas, para no confundir muestras viejas con nuevas.
@@ -50,12 +53,25 @@ struct Noche: Codable, Equatable, Identifiable {
     var pendientes: [Tramo] { tramos.filter { !guardados.contains($0.id) } }
     var enSalud: Bool { pendientes.isEmpty }
 
+    /// Los ratos despierto, sin lo que cae en una pausa. No restan tiempo en cama.
+    var despertares: [Tramo] {
+        (despiertos ?? [])
+            .flatMap { rato in tramos.compactMap { DateInterval(start: $0.inicio, end: $0.fin).intersection(with: rato) } }
+            .filter { $0.duration >= 30 }
+            .enumerated()
+            .map { Tramo(id: "\(id.uuidString)#\(version)#d\($0.offset)", inicio: $0.element.start, fin: $0.element.end) }
+    }
+
+    /// Van aparte de `enSalud`: quien no use esa parte del atajo no debe ver la noche sin guardar.
+    var despertaresPendientes: [Tramo] { despertares.filter { !guardados.contains($0.id) } }
+
     mutating func corregir(inicio nuevoInicio: Date, fin nuevoFin: Date) {
         guard nuevoInicio != inicio || nuevoFin != fin else { return }
         inicio = nuevoInicio
         fin = nuevoFin
         pausas = pausas.filter { $0.inicio > nuevoInicio && ($0.fin ?? nuevoFin) < nuevoFin }
         movimientos = movimientos.filter { $0 > nuevoInicio && $0 < nuevoFin }
+        despiertos = despiertos?.compactMap { $0.intersection(with: DateInterval(start: nuevoInicio, end: nuevoFin)) }
         origen = .manual
         finEstimado = false
         version += 1
@@ -163,12 +179,16 @@ extension Estado {
     }
 
     mutating func confirmar(tramo id: String) {
-        guard let i = noches.firstIndex(where: { $0.tramos.contains { $0.id == id } }) else { return }
+        guard let i = noches.firstIndex(where: { ($0.tramos + $0.despertares).contains { $0.id == id } }) else { return }
         noches[i].guardados.insert(id)
     }
 
     var pendientes: [Tramo] {
         noches.flatMap(\.pendientes).sorted { $0.inicio < $1.inicio }
+    }
+
+    var despertaresPendientes: [Tramo] {
+        noches.flatMap(\.despertaresPendientes).sorted { $0.inicio < $1.inicio }
     }
 }
 

@@ -23,7 +23,7 @@ enum Movimiento {
         return await withCheckedContinuation { continuacion in
             var pendiente: CheckedContinuation<[Actividad], Never>? = continuacion
             gestor.queryActivityStarting(from: desde, to: hasta, to: .main) { lista, _ in
-                pendiente?.resume(returning: (lista ?? []).map { Actividad(inicio: $0.startDate, tipo: tipo($0)) })
+                pendiente?.resume(returning: (lista ?? []).map { Actividad(inicio: $0.startDate, tipo: tipo($0), segura: $0.confidence != .low) })
                 pendiente = nil
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + limite) {

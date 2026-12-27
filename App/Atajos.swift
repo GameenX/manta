@@ -36,6 +36,16 @@ struct TramosParaSalud: AppIntent {
     }
 }
 
+struct DespertaresParaSalud: AppIntent {
+    static let title: LocalizedStringResource = "Despertares para Salud"
+    static let description = IntentDescription("Devuelve los ratos despierto que faltan por guardar en Salud, con su inicio y su fin.")
+    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+
+    func perform() async throws -> some IntentResult & ReturnsValue<[TramoEnCama]> {
+        .result(value: await Registro.compartido.despertaresPendientes().map(TramoEnCama.init))
+    }
+}
+
 struct ConfirmarGuardado: AppIntent {
     static let title: LocalizedStringResource = "Confirmar guardado en Salud"
     static let description = IntentDescription("Marca un tramo como guardado para no repetirlo.")
@@ -52,8 +62,9 @@ struct ConfirmarGuardado: AppIntent {
     }
 }
 
+/// También representa los ratos despierto. El nombre no cambia porque los atajos ya creados lo usan.
 struct TramoEnCama: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Tramo en cama"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Tramo"
     static let defaultQuery = BuscarTramos()
 
     let id: String
